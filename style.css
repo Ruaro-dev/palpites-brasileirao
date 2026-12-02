@@ -116,6 +116,9 @@ input:focus, select:focus { outline: 2px solid var(--verde); border-color: var(-
 .opcao:hover:not(:disabled) { border-color: var(--verde); }
 .opcao.sel { background: var(--verde); border-color: var(--verde); color: #fff; }
 .opcao:disabled { cursor: default; opacity: .85; }
+.opcao.rasc { background: #fff7d6; border-color: var(--amarelo); }
+.barra-confirmar { text-align: center; margin-top: 6px; }
+.barra-confirmar .btn { width: 100%; padding: 13px; font-size: 1rem; }
 .opcao.certo { background: var(--ok); border-color: var(--ok); color: #fff; }
 .opcao.errado { background: var(--erro); border-color: var(--erro); color: #fff; }
 

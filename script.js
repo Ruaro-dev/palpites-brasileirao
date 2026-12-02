@@ -8,6 +8,7 @@ let token = localStorage.getItem("palpites_token") || null;
 let usuario = null; // { nome, is_admin }
 let rodadas = []; // [{ id, numero, partidas: [...] }]
 let modoAuth = "entrar";
+let rascunho = {}; // palpites escolhidos mas ainda não confirmados: { partidaId: "M"|"E"|"V" }
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,6 +63,7 @@ function salvarSessao(dados) {
 function limparSessao() {
   token = null;
   usuario = null;
+  rascunho = {};
   localStorage.removeItem("palpites_token");
 }
 
@@ -164,11 +166,24 @@ function renderPalpites() {
     return;
   }
 
+  const abertas = rodada.partidas.filter((p) => !p.meu_palpite && !partidaEncerrada(p)).length;
+  const pendentes = rodada.partidas.filter((p) => !p.meu_palpite && !partidaEncerrada(p) && rascunho[p.id]).length;
+  const barra = abertas
+    ? `<div class="barra-confirmar">
+        <button class="btn" id="btn-confirmar" ${pendentes ? "" : "disabled"}>Confirmar palpites (${pendentes})</button>
+        <p class="dica">Depois de confirmado, o palpite não pode ser alterado.</p>
+      </div>`
+    : "";
+
   box.innerHTML = rodada.partidas
     .map((p) => {
       const encerrada = partidaEncerrada(p);
       const finalizada = p.resultado !== null;
       const placar = finalizada ? `<span class="placar">${p.gols_mandante} x ${p.gols_visitante}</span>` : "x";
+
+      const confirmado = !!p.meu_palpite;
+      const escolha = confirmado ? p.meu_palpite : rascunho[p.id];
+      const bloqueado = encerrada || confirmado;
 
       const botoes = [
         ["M", p.mandante],
@@ -177,9 +192,9 @@ function renderPalpites() {
       ]
         .map(([cod, rotulo]) => {
           let cls = "opcao";
-          if (p.meu_palpite === cod) cls += " sel";
-          if (finalizada && p.meu_palpite === cod) cls += p.meu_palpite === p.resultado ? " certo" : " errado";
-          return `<button class="${cls}" data-partida="${p.id}" data-palpite="${cod}" ${encerrada ? "disabled" : ""}>${esc(rotulo)}</button>`;
+          if (escolha === cod) cls += confirmado ? " sel" : " rasc";
+          if (finalizada && confirmado && p.meu_palpite === cod) cls += p.meu_palpite === p.resultado ? " certo" : " errado";
+          return `<button class="${cls}" data-partida="${p.id}" data-palpite="${cod}" ${bloqueado ? "disabled" : ""}>${esc(rotulo)}</button>`;
         })
         .join("");
 
@@ -190,7 +205,11 @@ function renderPalpites() {
         else status = '<div class="status errou">✘ Você errou</div>';
       } else if (encerrada) {
         status = '<div class="status neutro">Palpites encerrados — aguardando resultado</div>';
-      } else if (!p.meu_palpite) {
+      } else if (confirmado) {
+        status = '<div class="status neutro">🔒 Palpite confirmado</div>';
+      } else if (rascunho[p.id]) {
+        status = '<div class="status neutro">Palpite escolhido — falta confirmar</div>';
+      } else {
         status = '<div class="status neutro">Escolha seu palpite</div>';
       }
 
@@ -206,26 +225,32 @@ function renderPalpites() {
         ${verOutros}
       </div>`;
     })
-    .join("");
+    .join("") + barra;
 }
 
 $("lista-palpites").addEventListener("click", async (e) => {
   const opcao = e.target.closest(".opcao");
   if (opcao && !opcao.disabled) {
-    const partidaId = Number(opcao.dataset.partida);
-    const palpite = opcao.dataset.palpite;
+    rascunho[Number(opcao.dataset.partida)] = opcao.dataset.palpite;
+    renderPalpites();
+    return;
+  }
+
+  if (e.target.closest("#btn-confirmar")) {
+    const rodada = rodadas.find((r) => String(r.id) === $("sel-rodada-palpites").value);
+    const lista = rodada.partidas
+      .filter((p) => !p.meu_palpite && !partidaEncerrada(p) && rascunho[p.id])
+      .map((p) => ({ partida: p.id, palpite: rascunho[p.id] }));
+    if (!lista.length) return;
+    if (!confirm(`Confirmar ${lista.length} palpite(s)? Depois de confirmado, não dá para alterar.`)) return;
     try {
-      await rpc("salvar_palpite", { p_token: token, p_partida: partidaId, p_palpite: palpite });
-      for (const r of rodadas) {
-        const p = r.partidas.find((x) => x.id === partidaId);
-        if (p) p.meu_palpite = palpite;
-      }
-      renderPalpites();
-      aviso("Palpite salvo!");
+      await rpc("confirmar_palpites", { p_token: token, p_palpites: lista });
+      lista.forEach((i) => delete rascunho[i.partida]);
+      aviso("Palpites confirmados!");
     } catch (err) {
       aviso(err.message, true);
-      await carregarRodadas();
     }
+    await carregarRodadas();
     return;
   }
 
