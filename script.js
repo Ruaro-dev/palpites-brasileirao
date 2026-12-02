@@ -170,8 +170,12 @@ function renderPalpites() {
   const pendentes = rodada.partidas.filter((p) => !p.meu_palpite && !partidaEncerrada(p) && rascunho[p.id]).length;
   const barra = abertas
     ? `<div class="barra-confirmar">
-        <button class="btn" id="btn-confirmar" ${pendentes ? "" : "disabled"}>Confirmar palpites (${pendentes})</button>
-        <p class="dica">Depois de confirmado, o palpite não pode ser alterado.</p>
+        <button class="btn" id="btn-confirmar" ${pendentes === abertas ? "" : "disabled"}>Confirmar todos os palpites</button>
+        <p class="dica">${
+          pendentes === abertas
+            ? "Tudo escolhido! Depois de confirmar, os palpites não podem ser alterados."
+            : `Escolha o palpite de todos os jogos para confirmar (faltam ${abertas - pendentes}). Até confirmar, você pode trocar.`
+        }</p>
       </div>`
     : "";
 
@@ -241,8 +245,9 @@ $("lista-palpites").addEventListener("click", async (e) => {
     const lista = rodada.partidas
       .filter((p) => !p.meu_palpite && !partidaEncerrada(p) && rascunho[p.id])
       .map((p) => ({ partida: p.id, palpite: rascunho[p.id] }));
-    if (!lista.length) return;
-    if (!confirm(`Confirmar ${lista.length} palpite(s)? Depois de confirmado, não dá para alterar.`)) return;
+    const faltam = rodada.partidas.filter((p) => !p.meu_palpite && !partidaEncerrada(p)).length - lista.length;
+    if (!lista.length || faltam > 0) return aviso("Escolha o palpite de todos os jogos antes de confirmar", true);
+    if (!confirm(`Confirmar os ${lista.length} palpites? Depois de confirmado, não dá para alterar.`)) return;
     try {
       await rpc("confirmar_palpites", { p_token: token, p_palpites: lista });
       lista.forEach((i) => delete rascunho[i.partida]);

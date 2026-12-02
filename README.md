@@ -6,7 +6,7 @@ Site de palpites do Brasileirão: cada pessoa cria sua conta (nome + senha), pal
 
 ## Como usar
 
-- **Participantes:** criam conta em "Criar conta", escolhem a rodada e clicam em Mandante / Empate / Visitante. Depois de escolher, é preciso clicar em **Confirmar palpites**: palpite confirmado **não pode mais ser alterado**. Os palpites fecham no horário do jogo (se o admin informou data/hora) ou quando o resultado é lançado.
+- **Participantes:** criam conta em "Criar conta", escolhem a rodada e clicam em Mandante / Empate / Visitante. Depois de escolher o palpite de **todos** os jogos da rodada, é preciso clicar em **Confirmar todos os palpites** (botão no fim da lista): até lá dá para trocar, depois de confirmado **não pode mais ser alterado**. Os palpites fecham no horário do jogo (se o admin informou data/hora) ou quando o resultado é lançado.
 - **Administrador:** só existe **um**, o usuário de nome `admin`. Quem criar a conta `admin` primeiro é o administrador — **crie essa conta antes de divulgar o site**. Na aba "Administração" ele cria rodadas e partidas e lança o placar; o resultado (vitória do mandante, empate ou vitória do visitante) é calculado automaticamente.
 - **Ranking:** 1 ponto por partida em que o palpite bateu com o resultado. Dá para ver o ranking geral ou de uma rodada.
 
