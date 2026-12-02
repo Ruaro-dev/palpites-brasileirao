@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palpites Brasileirão</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>⚽ Palpites Brasileirão</h1>
+    <div id="usuario-box" class="usuario-box hidden">
+      <span id="usuario-nome"></span>
+      <span id="badge-admin" class="badge hidden">ADM</span>
+      <button id="btn-sair" class="btn btn-sec">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login / cadastro -->
+    <section id="tela-auth" class="card auth hidden">
+      <div class="abas">
+        <button class="aba ativa" data-modo="entrar">Entrar</button>
+        <button class="aba" data-modo="registrar">Criar conta</button>
+      </div>
+      <form id="form-auth">
+        <label>Nome de usuário
+          <input id="auth-nome" type="text" minlength="3" maxlength="30" autocomplete="username" required>
+        </label>
+        <label>Senha
+          <input id="auth-senha" type="password" minlength="6" autocomplete="current-password" required>
+        </label>
+        <button id="auth-enviar" class="btn" type="submit">Entrar</button>
+        <p class="dica" id="auth-dica">Mínimo de 3 caracteres no nome e 6 na senha.</p>
+      </form>
+    </section>
+
+    <!-- App -->
+    <section id="tela-app" class="hidden">
+      <nav class="menu">
+        <button class="menu-btn ativo" data-tela="palpites">Palpites</button>
+        <button class="menu-btn" data-tela="ranking">Ranking</button>
+        <button class="menu-btn hidden" id="menu-admin" data-tela="admin">Administração</button>
+      </nav>
+
+      <div id="tela-palpites" class="painel">
+        <div class="linha">
+          <label>Rodada
+            <select id="sel-rodada-palpites"></select>
+          </label>
+        </div>
+        <div id="lista-palpites"></div>
+      </div>
+
+      <div id="tela-ranking" class="painel hidden">
+        <div class="linha">
+          <label>Ranking
+            <select id="sel-ranking"></select>
+          </label>
+        </div>
+        <div id="tabela-ranking"></div>
+        <p class="dica">Pontua 1 ponto por partida em que você acertou quem ganhou (ou o empate).</p>
+      </div>
+
+      <div id="tela-admin" class="painel hidden">
+        <div class="card">
+          <h2>Nova rodada</h2>
+          <form id="form-rodada" class="linha">
+            <input id="rodada-numero" type="number" min="1" max="38" placeholder="Nº da rodada" required>
+            <button class="btn" type="submit">Criar rodada</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Nova partida</h2>
+          <form id="form-partida" class="grade-partida">
+            <select id="partida-rodada" required></select>
+            <input id="partida-mandante" type="text" placeholder="Time mandante" required>
+            <input id="partida-visitante" type="text" placeholder="Time visitante" required>
+            <input id="partida-data" type="datetime-local" title="Data e hora (os palpites fecham nesse horário)">
+            <button class="btn" type="submit">Adicionar</button>
+          </form>
+          <p class="dica">Se informar data e hora, os palpites dessa partida fecham no início do jogo.</p>
+        </div>
+        <div id="lista-admin"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>
